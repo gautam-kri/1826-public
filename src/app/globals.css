@@ -1,0 +1,362 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   1826 design tokens. Dark only. No gradients, no shadows, no glassmorphism.
+   Borders 1px. Radius 4px. Everything left-aligned.
+   --------------------------------------------------------------------------- */
+:root {
+  --bg:        #0E0F11;
+  --surface:   #15171A;
+  --surface-2: #1B1E22;
+  --border:    #24272C;
+  --text:      #C7CAD0;
+  --text-2:    #8A8F98;   /* secondary */
+  --text-3:    #565B63;   /* muted / labels */
+
+  /* category colours — faded, low contrast */
+  --c-goal:         #6E8DB5;  /* work toward a 5-year goal */
+  --c-productive:   #6FA88F;  /* productive but not tied to a goal */
+  --c-routine:      #7B8390;  /* sleep-adjacent, hygiene, meals, commute */
+  --c-sleep:        #5F6C8F;
+  --c-unproductive: #A86F6F;
+  --c-leisure:      #B48AA8;  /* leisure and new experiences, faded pink */
+  --c-unaccounted:  #2A2D32;  /* hatched, for unlogged time */
+
+  --c-warn:   #B89A6A;
+  --c-danger: #A86F6F;
+  --c-ok:     #6FA88F;
+
+  /* life grid: days gone are a faded red, today is green */
+  --grid-past:  color-mix(in srgb, var(--c-danger) 50%, var(--bg));
+  --grid-today: var(--c-ok);
+
+  /* the grid's three colours: half the day's work or more, less, on leave */
+  --day-blue: #5B85C4;
+  --day-red:  color-mix(in srgb, var(--c-danger) 70%, var(--bg));
+  --day-pink: #C47FB0;
+  --day-green: #5FB47F;   /* every task ticked */
+  --day-sick: #CFB759; /* sick days: yellow, never a holiday's pink or a good day's green */
+
+  /* skills, one colour each (Today's goal chips, the Rank tab) */
+  --sk-desk:     #6E8DB5;
+  --sk-body:     #6FA88F;
+  --sk-mind:     #B48AA8;
+  --sk-presence: #C9A25E;
+  --sk-wander:   #D58C6E;
+  --sk-kin:      #8F7BC8;
+  --sk-vault:    #7B8390;
+
+  /* XP and crits */
+  --xp: #E0C27A;
+}
+
+@theme {
+  /* the sidebar/bottom-tab switch happens at 900px */
+  --breakpoint-nav: 900px;
+
+  --radius-box: 4px;
+
+  /* phone sizes; the laptop sizes are set under @layer base */
+  --text-body: 15px;
+  --text-sec: 13px;
+  --text-label: 11px;
+
+  --animate-fade-in: fade-in 300ms ease-out;
+  --animate-today-pulse: today-pulse 1s ease-in-out infinite alternate;
+  --animate-gate-in: gate-in 220ms ease-out;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+
+  --color-c-goal: var(--c-goal);
+  --color-c-productive: var(--c-productive);
+  --color-c-routine: var(--c-routine);
+  --color-c-sleep: var(--c-sleep);
+  --color-c-unproductive: var(--c-unproductive);
+  --color-c-leisure: var(--c-leisure);
+  --color-c-unaccounted: var(--c-unaccounted);
+
+  --color-c-warn: var(--c-warn);
+  --color-c-danger: var(--c-danger);
+  --color-c-ok: var(--c-ok);
+
+  --color-grid-past: var(--grid-past);
+  --color-grid-today: var(--grid-today);
+
+  --color-day-blue: var(--day-blue);
+  --color-day-red: var(--day-red);
+  --color-day-pink: var(--day-pink);
+  --color-day-green: var(--day-green);
+  --color-day-sick: var(--day-sick);
+  --color-xp: var(--xp);
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes today-pulse {
+  from { opacity: 1; }
+  to   { opacity: 0.35; }
+}
+
+@keyframes gate-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---------------------------------------------------------------------------
+   The nav comet: pressing a tab sends a small comet once round its rectangle.
+   A conic gradient (bright head, fading tail) is masked down to a 1px ring and
+   its angle turned once.
+   --------------------------------------------------------------------------- */
+@property --comet-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes comet-orbit {
+  from { --comet-angle: 0deg; }
+  to   { --comet-angle: 360deg; }
+}
+
+@keyframes comet-fade {
+  0%   { opacity: 0; }
+  12%  { opacity: 1; }
+  70%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@layer components {
+  .comet {
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: var(--radius-box);
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--comet-angle),
+      transparent 0turn,
+      transparent 0.7turn,
+      color-mix(in srgb, var(--text-2) 30%, transparent) 0.9turn,
+      color-mix(in srgb, var(--text) 85%, transparent) 1turn
+    );
+    -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    -webkit-mask-clip: content-box, border-box;
+    -webkit-mask-composite: xor;
+    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-clip: content-box, border-box;
+    mask-composite: exclude;
+    animation:
+      comet-orbit 480ms cubic-bezier(0.3, 0, 0.25, 1) forwards,
+      comet-fade 480ms linear forwards;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The tab loader (PageSkeleton): four squares in the category colours race
+   round a small frame, easing into each corner, while a square in the middle
+   turns and passes through the colours.
+   --------------------------------------------------------------------------- */
+@keyframes tab-lap {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(var(--lap), 0) rotate(90deg); }
+  50%  { transform: translate(var(--lap), var(--lap)) rotate(180deg); }
+  75%  { transform: translate(0, var(--lap)) rotate(270deg); }
+  100% { transform: translate(0, 0) rotate(360deg); }
+}
+
+@keyframes tab-core {
+  0%   { transform: rotate(0deg) scale(0.55); background: var(--c-productive); }
+  20%  { background: var(--c-sleep); }
+  40%  { background: var(--c-leisure); }
+  50%  { transform: rotate(90deg) scale(1); }
+  60%  { background: var(--c-warn); }
+  80%  { background: var(--c-unproductive); }
+  100% { transform: rotate(180deg) scale(0.55); background: var(--c-productive); }
+}
+
+@layer components {
+  .tab-loader {
+    --lap: 56px;
+    position: relative;
+    width: 64px;
+    height: 64px;
+  }
+  .tab-loader::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-box);
+  }
+  .tab-loader > i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 1px;
+    animation: tab-lap 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .tab-loader > i:nth-of-type(1) { background: var(--c-productive); }
+  .tab-loader > i:nth-of-type(2) { background: var(--c-sleep); animation-delay: -0.4s; }
+  .tab-loader > i:nth-of-type(3) { background: var(--c-leisure); animation-delay: -0.8s; }
+  .tab-loader > i:nth-of-type(4) { background: var(--c-warn); animation-delay: -1.2s; }
+  .tab-loader > b {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-radius: 2px;
+    animation: tab-core 3.2s ease-in-out infinite;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The opening intro (components/intro/Intro.tsx). An inline script in the root
+   layout marks <html data-intro="done"> before first paint when it has already
+   played this session, so it never flashes on a reload. If the script never
+   hands over (JavaScript failed), the overlay gets out of the way by itself.
+   --------------------------------------------------------------------------- */
+html[data-intro="done"] [data-intro-overlay] {
+  display: none;
+}
+
+[data-intro-overlay] {
+  animation: intro-failsafe 1ms linear 9s forwards;
+}
+
+@keyframes intro-failsafe {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+@layer base {
+  /* Laptop screens sit further away, so everything reads one step larger. */
+  @media (width >= 900px) {
+    :root {
+      --text-body: 16px;
+      --text-sec: 14px;
+      --text-label: 12px;
+    }
+  }
+
+  html {
+    /* Reserve the scrollbar's width on every page, so short pages and long
+       ones centre their content in the same place and tabs don't shift. */
+    scrollbar-gutter: stable;
+    color-scheme: dark;
+    background: var(--bg);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    font-size: var(--text-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Tailwind v4 defaults border-color to currentColor. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  ::selection {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--text-2);
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* The owner reads numbers, not chrome: kill the spinners. */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Utilities
+   --------------------------------------------------------------------------- */
+
+/* 11px (12px on laptops) uppercase tracking 0.08em in --text-3 */
+@utility label {
+  font-size: var(--text-label);
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+
+/* every number that changes */
+@utility num {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* The wallpapers (/wallpaper): the sigil's halo and the bloom turn once in ten minutes; today breathes. */
+.sigil-turn {
+  animation: sigil-turn 600s linear infinite;
+}
+.sigil-today {
+  animation: sigil-breathe 2.4s ease-in-out infinite alternate;
+}
+@keyframes sigil-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes sigil-breathe {
+  from { opacity: 1; }
+  to { opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sigil-turn,
+  .sigil-today {
+    animation: none;
+  }
+}
