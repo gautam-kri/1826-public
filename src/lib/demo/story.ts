@@ -104,9 +104,9 @@ export async function tellStory(db: DemoDatabase): Promise<void> {
     const ticked = day === DEMO_DAY ? tasks.filter((t) => t.source === "routine" && t.start_min !== null).slice(0, 2) : tasks.filter((t) => chance(`${day}:${t.source}:${t.title}`) < DONE[day]);
     for (const task of ticked) await tickTask(client, user, task.id, { done: true, ...(task.kind === "task" ? {} : { value: numberFor(task, day) }) });
   }
-  // Ticked on their own days, at about the time each was planned for.
+  // Ticked on their own days, at about the time each was planned for, and never later than now.
   await db.pg.exec(`
-    update day_tasks set done_at = (day + make_interval(mins => least(1430, coalesce(start_min + minutes, 1200)))) at time zone '${TIMEZONE}' where done_at is not null;
+    update day_tasks set done_at = least(now(), (day + make_interval(mins => least(1430, coalesce(start_min + minutes, 1200)))) at time zone '${TIMEZONE}') where done_at is not null;
     update progress_events e set created_at = t.done_at from day_tasks t where t.id = e.task_id;
   `);
 
@@ -135,6 +135,11 @@ export async function tellStory(db: DemoDatabase): Promise<void> {
   await client.from("butler_messages").insert(
     TALK.map((m) => ({ user_id: user, role: m.role, content: m.content, channel: m.proactive ? ("push" as const) : ("app" as const), proactive: Boolean(m.proactive), event: m.event ?? null, created_at: at(addDays(DEMO_DAY, -m.daysAgo), m.at) })),
   );
+  // Opened before the morning's messages were due? Then the conversation was a little earlier.
+  await db.pg.exec(`
+    with late as (select max(created_at) - (now() - interval '1 minute') as minutes from butler_messages)
+    update butler_messages set created_at = created_at - late.minutes from late where late.minutes > interval '0';
+  `);
   await client.from("butler_memories").insert([
     { user_id: user, kind: "instruction", content: "Never schedule anything during the Sunday call to Aunt Wilhelmina.", pinned: true },
     { user_id: user, kind: "person", content: "Ottoline is his survey partner.", pinned: false },

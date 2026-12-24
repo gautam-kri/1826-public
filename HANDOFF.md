@@ -5,7 +5,7 @@ For whoever, or whatever, works on this next. The README says what the app is an
 ## Where things stand
 
 - The demo runs with `npm install` and `npm run dev`, on port 3100.
-- 183 tests, the type check, the linter and the production build pass. `npm audit` was clean on 23 December 2026.
+- 184 tests, the type check, the linter and the production build pass. `npm audit` was clean on 24 December 2026.
 - Not tested in this copy: a real Supabase project, notifications, the AI features with a key, and any deployment.
 
 ## Rules to keep

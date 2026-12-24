@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { DEMO_DAY, OWNER } from "@/config/owner";
+import { DEMO_DAY, OWNER, WINDOW } from "@/config/owner";
 import { loadGame } from "@/lib/db/game";
 import { loadLife } from "@/lib/db/life";
 import { addOwnTask, tickTask } from "@/lib/db/today";
@@ -85,6 +85,14 @@ describe("the demo's story", () => {
     await tickTask(owner(), user, id!, { done: false });
     expect((await owner().from("progress_events").select("id").eq("task_id", id!)).data).toEqual([]);
     expect(await xpNow()).toBe(before);
+  });
+
+  it("has nothing in it from later than now, at any hour it is opened", async () => {
+    const { rows } = await db.pg.query<{ later: number; day: string }>(
+      `select ((select count(*) from day_tasks where done_at > now()) + (select count(*) from progress_events where created_at > now())
+        + (select count(*) from butler_messages where created_at > now()))::int as later, (now() at time zone '${WINDOW.timeZone}')::date::text as day`,
+    );
+    expect(rows).toEqual([{ later: 0, day: DEMO_DAY }]);
   });
 
   it("belongs to nobody real", () => {

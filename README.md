@@ -70,13 +70,13 @@ It cannot leak into a real deployment. The switch needs a development build as w
 ## Tests
 
 ```bash
-npm test            # 183 tests
+npm test            # 184 tests
 npm run typecheck
 npm run lint
 npm run build
 ```
 
-163 of them are the original app's tests for the planner and the game, moved to the invented plan's dates. The other 20 cover the demo: that the migration runs, that one person cannot read or write another's rows, that ticking a task moves the goal and the XP and unticking takes them back, and that the demo stays off in production.
+163 of them are the original app's tests for the planner and the game, moved to the invented plan's dates. The other 21 cover the demo: that the migration runs, that one person cannot read or write another's rows, that ticking a task moves the goal and the XP and unticking takes them back, and that the demo stays off in production.
 
 ## Run it with your own data
 
