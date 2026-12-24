@@ -100,3 +100,7 @@ Optional: a Gemini or Claude key for the AI features, an ElevenLabs key for Butl
 ## Who made it
 
 Gautam designed 1826 for his own use and decided how it should behave. The code was written with AI coding tools, mainly Claude Code, under his direction. The invented plan, the demo mode and this public copy were made the same way.
+
+## Licence
+
+[MIT](LICENSE).

@@ -24,6 +24,7 @@ For whoever, or whatever, works on this next. The README says what the app is an
 - Tests that need the database start their own and take a few seconds.
 - The version of the plan is `PLAN_VERSION` in `src/lib/db/today.ts`. Raise it when the plan's text changes, and today's list is laid out again.
 
-## Not decided
+## Decided
 
-- A licence. Without one, others may read the code but not reuse it.
+- The licence is MIT (`LICENSE`).
+- The repository goes to `github.com/gautam-kri/1826-public`.
